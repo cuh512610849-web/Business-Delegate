@@ -1,46 +1,40 @@
-# Role Object: Boss Rush
+# Business Delegate: Boss Rush
 
 ## Problema y caso de uso
 
-El proyecto es un juego de consola Boss Rush totalmente jugable. El participante conserva su
-identidad (`id` y `nombre`) y puede asumir varias responsabilidades durante la preparación y
-el combate. Sin Role Object, habría que crear una jerarquía como `Combatiente`, `Estratega`,
-`Alquimista` o combinaciones múltiples para representar cada capacidad.
+El proyecto es un juego de consola Boss Rush completamente jugable de principio a fin.
+Conserva los patrones Role Object, Flyweight, Bridge y Extension Object existentes y añade
+**Business Delegate** para comunicar al cliente con un servicio de clasificación simulado.
 
-El caso jugable permite asignar, consultar y retirar los roles `RolCombatiente`,
-`RolEstratega` y `RolAlquimista` sobre la misma `Persona`. Los roles modifican el combate:
-el Combatiente ejecuta un duelo contra el jefe, el Estratega analiza el patrón del jefe y el
-Alquimista administra una poción. Todos se combinan sin cambiar la clase base.
+El caso de uso permite registrar la derrota de un jefe, consultar puntuaciones y validar una
+marca oficial del cazador. Toda la comunicación pasa por `DelegadoNegocioClasificacion`.
+La implementación local puede operar con éxito, quedar indisponible o simular una falla.
+Esto permite demostrar una respuesta correcta y un error controlado sin red real, credenciales
+ni dependencias externas.
 
-## Patrón Role Object aplicado
+## Patrón Business Delegate aplicado
 
-- Entidad base: `entidad.Persona`, con identidad común y un registro de roles activos.
-- Interfaz común: `roles.Rol`.
-- Roles concretos: `RolCombatiente`, `RolEstratega` y `RolAlquimista`.
-- Operaciones: `asignarRol`, `obtenerRol`, `tieneRol`, `obtenerRoles` y `quitarRol`.
-- Cliente: `cliente.DemostracionRoleObject`, el menú principal y `juego.BossRush`.
+- **Cliente:** `juego.BossRush` y `ui.Principal`.
+- **Business Delegate:** `delegado.DelegadoNegocioClasificacion`.
+- **Localizador:** `delegado.LocalizadorServicioNegocio`.
+- **Contrato de negocio:** `servicio.ServicioNegocioClasificacion`.
+- **Implementación simulada:** `simulacion.ServicioClasificacionSimulado`.
+- **Resultado traducido:** `DelegadoNegocioClasificacion.ResultadoDelDelegado`.
 
-Los roles se asignan sin crear subclases:
+El cliente nunca obtiene ni invoca directamente la implementación simulada. El delegado:
 
-```java
-Persona participante = new Persona("P-001", "Aren");
-participante.asignarRol(new RolCombatiente());
-participante.asignarRol(new RolEstratega());
+1. Obtiene el servicio mediante el localizador.
+2. Traduce las operaciones de juego al contrato de negocio.
+3. Ejecuta hasta un reintento configurable.
+4. Convierte excepciones técnicas e indisponibilidad en resultados controlados.
+5. Mantiene al juego activo aunque el servicio falle.
 
-participante.obtenerRol(RolCombatiente.class)
-    .ifPresent(rol -> rol.ejecutarDuelo(cazador, jefe));
+### Riesgo de responsabilidades excesivas
 
-participante.quitarRol(RolEstratega.class);
-```
-
-## Diferencia con Strategy
-
-**Role Object** asigna responsabilidades o facetas independientes a una entidad y conserva su
-identidad mientras combina varias de ellas. Los roles pueden durar, agregarse o retirarse.
-
-**Strategy** hace que una entidad pueda intercambiar un algoritmo para realizar una operación
-particular. Cambia **cómo** se realiza una operación, pero no expresa varias responsabilidades
-activas simultáneamente de la misma entidad.
+El delegado no debe contener reglas de combate, cálculos de puntuación del juego o lógica visual.
+Si empieza a evaluar jefes, gestionar menú o transformar modelos de presentación, concentra
+demasiadas responsabilidades y pierde la separación del patrón. Los métodos deben mantenerse
+orientados al acceso al servicio y traducción de fallos.
 
 ## Mecánica conservada
 
@@ -64,12 +58,15 @@ src/main/java/
   fabrica/       Fábrica de elementos del escenario
   contexto/      Contexto de elementos visuales
   notificaciones/Bridge existente
+  servicio/      Contrato de negocio común
+  simulacion/    Servicio remoto localmente simulado
+  delegado/      Business Delegate y localizador
 src/test/java/
 docs/
   flujo_agentico.md
   uml/
-    diagrama_clases_role_object.svg
-    diagrama_secuencia_role_object.svg
+    diagrama_clases_business_delegate.svg
+    diagrama_secuencia_business_delegate.svg
 pom.xml
 README.md
 ```
@@ -87,13 +84,13 @@ Desde la raíz del proyecto:
 ```powershell
 mvn clean test
 mvn clean package
-java -jar target\role-object-boss-rush-1.0.0.jar
+java -jar target\business-delegate-boss-rush-1.0.0.jar
 ```
 
 La clase principal también puede ejecutarse con:
 
 ```powershell
-java -cp target\role-object-boss-rush-1.0.0.jar ui.Principal
+java -cp target\business-delegate-boss-rush-1.0.0.jar ui.Principal
 ```
 
 ## Uso
@@ -105,9 +102,13 @@ En el menú principal:
 3. Probar Bridge.
 4. Ver la demostración Extension Object.
 5. Ver la demostración directa de Role Object.
+6. Probar clasificación con respuesta exitosa y error controlado.
+7. Salir.
 
 Durante el combate aparecen las acciones de ataque, poción, registro y gestión de roles:
 
 - Consultar y gestionar roles permite añadir y retirar responsabilidades.
 - Ejecutar operaciones activa simultáneamente los roles disponibles.
 - Una entidad puede tener Combatiente, Estratega y Alquimista al mismo tiempo.
+- Registrar la victoria de cada jefe mediante el delegado en el servicio local.
+- Consultar clasificación o cambiar el modo a disponible, indisponible o falla.

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+  <rect width="1200" height="760" fill="#f8fafc"/>
+  <text x="600" y="38" text-anchor="middle" font-family="Arial" font-size="24" font-weight="bold">Secuencia de Clasificación en Boss Rush</text>
+
+  <g font-family="Arial" font-size="16" text-anchor="middle">
+    <rect x="30" y="70" width="150" height="55" rx="8" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/>
+    <text x="105" y="103">Cliente</text>
+    <rect x="270" y="70" width="190" height="55" rx="8" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+    <text x="365" y="103">Business Delegate</text>
+    <rect x="510" y="70" width="180" height="55" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+    <text x="600" y="103">Localizador</text>
+    <rect x="740" y="70" width="190" height="55" rx="8" fill="#ede9fe" stroke="#7e22ce" stroke-width="2"/>
+    <text x="835" y="103">Contrato</text>
+    <rect x="980" y="70" width="190" height="55" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+    <text x="1075" y="103">Simulación</text>
+  </g>
+
+  <g stroke="#64748b" stroke-width="2" stroke-dasharray="6 5">
+    <line x1="105" y1="125" x2="105" y2="710"/>
+    <line x1="365" y1="125" x2="365" y2="710"/>
+    <line x1="600" y1="125" x2="600" y2="710"/>
+    <line x1="835" y1="125" x2="835" y2="710"/>
+    <line x1="1075" y1="125" x2="1075" y2="710"/>
+  </g>
+
+  <g font-family="Arial" font-size="15">
+    <text x="600" y="150" text-anchor="middle" font-weight="bold" fill="#15803d">Flujo exitoso</text>
+    <line x1="105" y1="180" x2="365" y2="180" stroke="#2563eb" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="235" y="170" text-anchor="middle">registrarDerrotaJefe()</text>
+    <line x1="365" y1="215" x2="600" y2="215" stroke="#2563eb" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="480" y="205" text-anchor="middle">obtenerServicio()</text>
+    <line x1="600" y1="250" x2="835" y2="250" stroke="#2563eb" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="715" y="240" text-anchor="middle">usar contrato</text>
+    <line x1="835" y1="285" x2="1075" y2="285" stroke="#2563eb" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="955" y="275" text-anchor="middle">registrar resultado</text>
+    <line x1="1075" y1="320" x2="835" y2="320" stroke="#16a34a" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="955" y="310" text-anchor="middle">Resultado exitoso</text>
+    <line x1="835" y1="355" x2="365" y2="355" stroke="#16a34a" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="600" y="345" text-anchor="middle">Resultado traducido</text>
+    <line x1="365" y1="390" x2="105" y2="390" stroke="#16a34a" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="235" y="380" text-anchor="middle">Mensaje y datos</text>
+
+    <line x1="105" y1="445" x2="365" y2="445" stroke="#dc2626" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="235" y="435" text-anchor="middle">consultarClasificacion()</text>
+    <line x1="365" y1="480" x2="600" y2="480" stroke="#dc2626" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="480" y="470" text-anchor="middle">obtenerServicio()</text>
+    <line x1="600" y1="515" x2="835" y2="515" stroke="#dc2626" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="715" y="505" text-anchor="middle">usar contrato</text>
+    <line x1="835" y1="550" x2="1075" y2="550" stroke="#dc2626" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="955" y="540" text-anchor="middle">servicio falla o indisponible</text>
+    <rect x="690" y="585" width="290" height="70" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <text x="835" y="615" text-anchor="middle" fill="#991b1b">Error convertido y reintento</text>
+    <text x="835" y="640" text-anchor="middle" fill="#991b1b">ResultadoDelDelegado(error)</text>
+    <line x1="365" y1="680" x2="105" y2="680" stroke="#dc2626" stroke-width="3" marker-end="url(#fin)"/>
+    <text x="235" y="670" text-anchor="middle">Juego continúa sin falla</text>
+  </g>
+
+  <defs>
+    <marker id="fin" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

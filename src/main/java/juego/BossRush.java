@@ -15,6 +15,10 @@ import extensiones.InformeRecompensa;
 import roles.RolAlquimista;
 import roles.RolCombatiente;
 import roles.RolEstratega;
+import delegado.DelegadoNegocioClasificacion;
+import delegado.LocalizadorServicioNegocio;
+import simulacion.ServicioClasificacionSimulado;
+import simulacion.ServicioClasificacionSimulado.EntradaClasificacion;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +31,11 @@ public class BossRush {
     private final CanalNotificacion canalConsola = new CanalConsola();
     private final CanalNotificacion canalCorreo = new CanalCorreo("gremio-bravo@bossrush.local");
     private final FabricaElementosArena fabricaArena = new FabricaElementosArena();
+    private final ServicioClasificacionSimulado servicioClasificacion =
+            new ServicioClasificacionSimulado();
+    private final DelegadoNegocioClasificacion delegadoClasificacion =
+            new DelegadoNegocioClasificacion(
+                    new LocalizadorServicioNegocio(servicioClasificacion), 1);
 
     public BossRush(Scanner entrada, Cazador cazador) {
         this.entrada = entrada;
@@ -53,6 +62,8 @@ public class BossRush {
                 aviso.enviar("Derrota final. " + cazador.obtenerNombre() + " será recordado como aspirante.");
                 new NotificacionBasica(canalCorreo).enviar(
                         "Reporte de intento: el cazador " + cazador.obtenerNombre() + " cayó ante " + jefe.obtenerNombre() + ".");
+                mostrarResultadoClasificacion(
+                        delegadoClasificacion.consultarClasificacion());
                 return;
             }
             victorias++;
@@ -62,6 +73,7 @@ public class BossRush {
         NotificacionBasica correoVictoria = new NotificacionBasica(canalCorreo);
         correoVictoria.enviar("¡Nuevo récord del cazador " + cazador.obtenerNombre() +
                 "! Ruta completada con " + victorias + " victorias.");
+        mostrarResultadoClasificacion(delegadoClasificacion.consultarClasificacion());
     }
 
     private boolean combateContra(Jefe jefe) {
@@ -90,6 +102,7 @@ public class BossRush {
             System.out.println("4. Consultar extensiones del registro de combate");
             System.out.println("5. Consultar y gestionar roles activos");
             System.out.println("6. Ejecutar operaciones de los roles activos");
+            System.out.println("7. Consultar o probar el servicio de clasificación");
             System.out.print("Elige una acción: ");
             String opcion = entrada.nextLine().trim();
 
@@ -128,6 +141,9 @@ public class BossRush {
                 continue;
             } else if ("6".equals(opcion)) {
                 ejecutarOperacionesDeRoles(jefe);
+                continue;
+            } else if ("7".equals(opcion)) {
+                gestionarServicioClasificacion();
                 continue;
             } else {
                 new NotificacionUrgente(canalConsola).enviar("Acción no válida.");
@@ -169,6 +185,9 @@ public class BossRush {
         System.out.println(victoriaCombate.obtenerResumenPrincipal());
         victoriaCombate.obtenerExtension(Exportable.class).ifPresent(
                 exportable -> System.out.println("Exportación disponible: " + exportable.exportar()));
+        int puntuacion = Math.max(100, 1000 - (rondas * 25) + cazador.obtenerVida());
+        mostrarResultadoClasificacion(delegadoClasificacion.registrarDerrotaJefe(
+                cazador.obtenerNombre(), jefe.obtenerNombre(), rondas, puntuacion));
         new NotificacionBasica(canalConsola).enviar(
                 "Victoria sobre " + jefe.obtenerNombre() + ".");
         new NotificacionBasica(canalCorreo).enviar(
@@ -231,6 +250,57 @@ public class BossRush {
                     }
                 },
                 () -> System.out.println("Alquimista no activo."));
+    }
+
+    private void gestionarServicioClasificacion() {
+        System.out.println("\nServicio local de clasificación:");
+        System.out.println("1. Registrar una marca válida");
+        System.out.println("2. Consultar clasificación");
+        System.out.println("3. Simular servicio indisponible");
+        System.out.println("4. Simular falla interna");
+        System.out.println("5. Restablecer servicio disponible");
+        System.out.print("Elige una operación: ");
+        String opcion = entrada.nextLine().trim();
+
+        if ("1".equals(opcion)) {
+            String marca = "OFICIAL-" + cazador.obtenerNombre().toUpperCase()
+                    + "-" + System.currentTimeMillis();
+            mostrarResultadoClasificacion(
+                    delegadoClasificacion.validarMarcaOficial(marca));
+            System.out.println("Marca probada: " + marca);
+        } else if ("2".equals(opcion)) {
+            mostrarResultadoClasificacion(
+                    delegadoClasificacion.consultarClasificacion());
+        } else if ("3".equals(opcion)) {
+            servicioClasificacion.configurarModo(
+                    ServicioClasificacionSimulado.ModoServicio.INDISPONIBLE);
+            mostrarResultadoClasificacion(
+                    delegadoClasificacion.consultarClasificacion());
+        } else if ("4".equals(opcion)) {
+            servicioClasificacion.configurarModo(
+                    ServicioClasificacionSimulado.ModoServicio.FALLA);
+            mostrarResultadoClasificacion(
+                    delegadoClasificacion.consultarClasificacion());
+        } else if ("5".equals(opcion)) {
+            servicioClasificacion.configurarModo(
+                    ServicioClasificacionSimulado.ModoServicio.DISPONIBLE);
+            System.out.println("Servicio restablecido: disponible.");
+        } else {
+            System.out.println("Operación cancelada.");
+        }
+    }
+
+    private void mostrarResultadoClasificacion(
+            DelegadoNegocioClasificacion.ResultadoDelDelegado resultado) {
+        if (resultado.exitoso()) {
+            System.out.println("[SERVICIO OK] " + resultado.mensaje());
+            if (resultado.datos() instanceof List<?> entradas) {
+                entradas.forEach(entrada ->
+                        System.out.println("- " + entrada));
+            }
+        } else {
+            System.out.println("[SERVICIO ERROR CONTROLADO] " + resultado.mensaje());
+        }
     }
 
     private void mostrarEstado(Jefe jefe) {

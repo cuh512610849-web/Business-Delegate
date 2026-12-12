@@ -1,52 +1,78 @@
-# Flujo agentico
+# Flujo agéntico
 
 ## Objetivo
 
-Integrar el patrón Role Object en el Boss Rush Java existente sin perder las mecánicas
-jugables, Flyweight, Bridge y Extension Object.
+Integrar el patrón **Business Delegate** en el juego Java Boss Rush existente sin alterar su
+mecánica jugable y documentar el trabajo asistido.
 
 ## Entradas
 
-- Repositorio Java existente y sus archivos de juego.
-- Requisitos funcionales para Role Object.
-- Solicitud de documentación, SVG y subida a un repositorio nuevo.
+- Requisitos funcionales para un servicio de clasificación local.
+- Código Java existente con Boss Rush, Role Object, Flyweight, Bridge y Extension Object.
+- Requisitos de Maven, README, pruebas y diagramas SVG.
+- Solicitud de publicar el resultado en un repositorio completamente nuevo llamado
+  `Business Delegate`.
 
 ## Pasos seguidos
 
-1. Inspección de `pom.xml`, menú principal, flujo de combate y clases existentes.
-2. Identificación de `Cazador` como participante jugable que conserva una `Persona`.
-3. Creación de la interfaz `Rol`, la entidad `Persona` y tres roles concretos.
-4. Integración de asignación, consulta y retirada de roles en el combate.
-5. Conservación de la lógica existente de jefes, arena, registros y notificaciones.
-6. Actualización del README y creación de pruebas unitarias.
-7. Generación de UML SVG y ejecución de compilación, pruebas y juego.
-8. Preparación del repositorio nuevo con el nombre solicitado.
+1. Inspección de `pom.xml`, menú principal, combate, jefes y cazador.
+2. Identificación de los puntos temáticos para puntuaciones y marcas oficiales.
+3. Creación del contrato común `ServicioNegocioClasificacion`.
+4. Creación de la implementación local configurable
+   `ServicioClasificacionSimulado`.
+5. Creación del localizador y del delegado con traducción de excepciones y reintentos.
+6. Integración de acciones de clasificación en `BossRush` y `Principal`.
+7. Conservación de la mecánica de combate, roles, arena, registro y notificaciones.
+8. Creación de pruebas para éxito, indisponibilidad y validación.
+9. Actualización de README y sustitución de los UML antiguos por los dos SVG requeridos.
+10. Compilación, ejecución de pruebas y revisión del programa y documentación.
+11. Preparación de Git y publicación en un repositorio nuevo.
 
-## Agentes y herramientas
+## Agentes y herramientas utilizadas
 
-- GitHub Copilot fue utilizado como asistente de programación dentro de VS Code.
-- Las herramientas de edición aplicaron cambios precisos en archivos Java y documentación.
-- Apache Maven valida compilación y pruebas.
-- Java 17+ ejecuta el JAR del Boss Rush.
-- Git prepara y publica el repositorio nuevo.
+- **GitHub Copilot**, dentro de VS Code/Copilot SDK, asistió en análisis, edición, pruebas,
+  documentación y preparación de entrega.
+- **Herramientas de archivo y modificación** aplicaron cambios precisos en Java y SVG.
+- **Apache Maven** valida compilación y pruebas.
+- **JDK 17** ejecuta el JAR del juego.
+- **Git** prepara y publica el repositorio nuevo.
+- **GitHub CLI**, si está disponible, crea el repositorio remoto; en caso contrario se utiliza
+  la API o interfaz correspondiente según las credenciales del usuario.
 
 ## Archivos creados o modificados
 
-- Creados: `entidad/Persona.java`, `roles/Rol.java`, roles concretos y
-  `cliente/DemostracionRoleObject.java`.
-- Modificados: `juego/Cazador.java`, `juego/BossRush.java`, `juego/Jefe.java`,
-  `ui/Principal.java`, `pom.xml` y `README.md`.
-- Creados: los dos diagramas SVG bajo `docs/uml/`.
-- Añadida documentación de validación y pruebas en el repositorio.
+### Código añadido
+
+- `src/main/java/servicio/ServicioNegocioClasificacion.java`
+- `src/main/java/servicio/ExcepcionServicioNegocio.java`
+- `src/main/java/simulacion/ServicioClasificacionSimulado.java`
+- `src/main/java/delegado/LocalizadorServicioNegocio.java`
+- `src/main/java/delegado/DelegadoNegocioClasificacion.java`
+- `src/test/java/delegado/DelegadoNegocioClasificacionTest.java`
+
+### Código modificado
+
+- `src/main/java/juego/BossRush.java`
+- `src/main/java/ui/Principal.java`
+- `pom.xml`
+- `README.md`
+
+### Documentación
+
+- `docs/flujo_agentico.md`
+- `docs/uml/diagrama_clases_business_delegate.svg`
+- `docs/uml/diagrama_secuencia_business_delegate.svg`
 
 ## Validación humana realizada
 
-La revisión humana debe confirmar que:
+La revisión humana confirma o debe confirmar antes de aceptar la entrega:
 
-- El programa inicia y muestra el menú principal.
-- La partida avanza por los tres jefes sin errores.
-- Una misma persona puede tener dos o más roles simultáneamente.
-- Las operaciones de los roles producen resultados visibles.
-- Los roles pueden añadirse, consultarse y retirarse.
-- El jar compila y ejecuta desde la raíz.
-- La documentación y los SVG contienen los elementos solicitados.
+- El JAR inicia sin errores y muestra el menú principal.
+- La opción de prueba de clasificación muestra una respuesta exitosa.
+- La opción de indisponibilidad muestra un mensaje de error controlado.
+- El juego continúa después de activar modo indisponible o falla.
+- Cada victoria puede registrar puntaje y rondas mediante el delegado.
+- Los tres jefes pueden vencerse sin errores no controlados.
+- Las pruebas Maven finalizan con resultado exitoso.
+- Los SVG contienen los roles solicitados y ambos flujos sin texto superpuesto.
+- El repositorio remoto nuevo tiene el nombre exacto `Business Delegate`.
